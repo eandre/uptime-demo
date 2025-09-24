@@ -6,6 +6,7 @@ interface SiteStatus {
   id: number;
   up: boolean;
   checkedAt: string;
+  tls_expiry?: string;
 }
 
 // StatusResponse is the response type from the Status endpoint.
@@ -21,7 +22,7 @@ export const status = api(
   { expose: true, path: "/status", method: "GET" },
   async (): Promise<StatusResponse> => {
     const rows = await MonitorDB.query`
-      SELECT DISTINCT ON (site_id) site_id, up, checked_at
+      SELECT DISTINCT ON (site_id) site_id, up, checked_at, tls_expiry
       FROM checks
       ORDER BY site_id, checked_at DESC
     `;
@@ -31,6 +32,7 @@ export const status = api(
         id: row.site_id,
         up: row.up,
         checkedAt: row.checked_at,
+        tls_expiry: row.tls_expiry,
       });
     }
     return { sites: results };
