@@ -82,12 +82,14 @@ export namespace frontend {
 export namespace monitor {
     export interface PingResponse {
         up: boolean
+        tls_expiry?: string
     }
 
     export interface SiteStatus {
         id: number
         up: boolean
         checkedAt: string
+        tls_expiry?: string
     }
 
     export interface StatusResponse {

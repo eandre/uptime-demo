@@ -35,7 +35,7 @@ const cronJob = new CronJob("check-all", {
 });
 
 async function doCheck(site: Site): Promise<{ up: boolean }> {
-  const { up } = await ping({ url: site.url });
+  const { up, tls_expiry } = await ping({ url: site.url });
 
   // Publish a Pub/Sub message if the site transitions
   // from up->down or from down->up.
@@ -45,8 +45,8 @@ async function doCheck(site: Site): Promise<{ up: boolean }> {
   }
 
   await MonitorDB.exec`
-      INSERT INTO checks (site_id, up, checked_at)
-      VALUES (${site.id}, ${up}, NOW())
+      INSERT INTO checks (site_id, up, checked_at, tls_expiry)
+      VALUES (${site.id}, ${up}, NOW(), ${tls_expiry})
   `;
   return { up };
 }

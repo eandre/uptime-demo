@@ -91,6 +91,12 @@ const SiteList: FC<{ client: Client }> = ({ client }) => {
                     </th>
                     <th
                       scope="col"
+                      className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                    >
+                      TLS Certificate
+                    </th>
+                    <th
+                      scope="col"
                       className="relative py-3.5 pl-3 pr-4 sm:pr-6"
                     >
                       <span className="sr-only"></span>
@@ -101,7 +107,7 @@ const SiteList: FC<{ client: Client }> = ({ client }) => {
                   {data?.sites.length === 0 && (
                     <tr>
                       <td
-                        colSpan={2}
+                        colSpan={3}
                         className={"text-center text-gray-400 py-8"}
                       >
                         Nothing to monitor yet. Add a website to see it here.
@@ -123,6 +129,9 @@ const SiteList: FC<{ client: Client }> = ({ client }) => {
                               Last checked <TimeDelta dt={dt} />
                             </div>
                           )}
+                        </td>
+                        <td className="px-3 py-4 text-sm">
+                          <TLSCertBadge status={st} />
                         </td>
                         <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                           <button
@@ -240,6 +249,33 @@ const StatusBadge: FC<{ status: monitor.SiteStatus | undefined }> = ({
     <Badge color="red">Down</Badge>
   ) : (
     <Badge color="gray">Unknown</Badge>
+  );
+};
+
+const TLSCertBadge: FC<{ status: monitor.SiteStatus | undefined }> = ({
+  status,
+}) => {
+  if (status?.up === undefined) {
+    return <Badge color="gray">Unknown</Badge>;
+  }
+
+  const exp = status?.tls_expiry && DateTime.fromISO(status.tls_expiry);
+  if (!exp) {
+    return <Badge color="gray">No certificate</Badge>;
+  }
+
+  const now = DateTime.now();
+  const expIn = exp.diff(now, "days");
+  const tlsExpired = expIn.days < 0;
+
+  return tlsExpired ? (
+    <Badge color="red">
+      Expired <TimeDelta dt={exp} />
+    </Badge>
+  ) : (
+    <Badge color={expIn.days < 7 ? "orange" : "green"}>
+      Expires <TimeDelta dt={exp} />
+    </Badge>
   );
 };
 
